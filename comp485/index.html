@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>COMP 485: Information Security Labs</title>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: system-ui, sans-serif; max-width: 750px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+        nav { background: #f4f4f4; padding: 15px 25px; border-radius: 8px; }
+        section { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 25px; }
+        input, button { padding: 8px; margin: 5px 5px 5px 0; }
+        .output { background: #fafafa; padding: 12px; border-left: 4px solid #333; margin-top: 10px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>COMP 485: Information Security</h1>
+    
+    <nav>
+        <h3>Lab Index</h3>
+        <ol>
+            <li><a href="#lab1">Lab 1: Bitwise Caesar Cipher</a> — <a href="lab1.py" target="_blank">lab1.py</a></li>
+            <li><a href="#lab2">Lab 2: Rail Fence Cipher (Row = 2)</a> — <a href="lab2.py" target="_blank">lab2.py</a></li>
+        </ol>
+    </nav>
+
+    <section id="lab1">
+        <h2>Lab 1: Bitwise Caesar Cipher</h2>
+        <input id="l1-text" type="text" placeholder="Enter plaintext">
+        <input id="l1-key" type="number" value="3" min="1" max="7" style="width: 70px;">
+        <button onclick="runLab1()">Encrypt & Decrypt</button>
+        <div id="l1-out" class="output">Output: </div>
+    </section>
+
+    <section id="lab2">
+        <h2>Lab 2: Rail Fence Cipher (Row = 2)</h2>
+        <input id="l2-text" type="text" placeholder="Enter plaintext">
+        <button onclick="runLab2()">Encrypt & Decrypt</button>
+        <div id="l2-out" class="output">Output: </div>
+    </section>
+
+    <script>
+        function rotl8(b, s) { s %= 8; return ((b << s) | (b >> (8 - s))) & 0xFF; }
+        function rotr8(b, s) { s %= 8; return ((b >> s) | (b << (8 - s))) & 0xFF; }
+
+        function runLab1() {
+            const cleaned = document.getElementById("l1-text").value.replace(/\s+/g, '');
+            const key = parseInt(document.getElementById("l1-key").value) || 3;
+            const ascii = [...cleaned].map(c => c.charCodeAt(0));
+            const binary = ascii.map(b => b.toString(2).padStart(8, '0')).join(" | ");
+            const enc = ascii.map(b => rotl8(b, key));
+            const bits = enc.map(b => b.toString(2).padStart(8, '0')).join(" ");
+            const dec = enc.map(b => String.fromCharCode(rotr8(b, key))).join("");
+
+            document.getElementById("l1-out").innerHTML =
+                `<b>Output:</b> <br> <b>Cleaned:</b> ${cleaned}<br> <b>ASCII:</b> [${ascii.join(", ")}]<br> <b>Binary:</b> ${binary} <br>` +
+                `<b>Encrypted (Bits):</b> ${bits}<br><b>Decrypted:</b> ${dec}`;
+        }
+
+        function runLab2() {
+            const text = document.getElementById("l2-text").value;
+            let r1 = "", r2 = "";
+            for (let i = 0; i < text.length; i++) (i % 2 === 0 ? r1 += text[i] : r2 += text[i]);
+            const cipher = r1 + r2;
+            const mid = Math.ceil(cipher.length / 2);
+            let dec = "";
+            for (let i = 0; i < mid; i++) dec += (cipher[i] || "") + (cipher[mid + i] || "");
+
+            document.getElementById("l2-out").innerHTML =
+                `<b>Output:</b> <br> <b>Rail 1:</b> ${r1}<br><b>Rail 2:</b> ${r2}<br>` +
+                `<b>Ciphertext:</b> ${cipher}<br><b>Decrypted:</b> ${dec}`;
+        }
+    </script>
+</body>
+</html>
